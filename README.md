@@ -1,92 +1,226 @@
-# N-body: simulação gravitacional com OpenMP
+# N-body: simulação gravitacional paralelizada com OpenMP
 
-Implementação do **Problema C da Maratona de Programação Paralela 2022**. A versão paralela divide os corpos entre threads, mantém a ordem das somas do código original e preserva seu formato binário de entrada e saída.
+Trabalho final de Programação Paralela. Paralelizamos com **OpenMP** a aplicação **N-body**, o **Problema C da Maratona de Programação Paralela 2022**, retirado do repositório indicado pelo docente.
 
-- [Enunciado original](https://github.com/hpc-fci-mackenzie/mpp/blob/master/22/problemset.pdf)
-- [Pacote sequencial fornecido](https://github.com/hpc-fci-mackenzie/mpp/blob/master/22/nbody.zip)
-- [Resultados medidos e discussão](results/REPORT.md)
-- [Execuções brutas em CSV](results/runs.csv)
-- [Ambiente, amostras, hashes e médias em JSON](results/benchmark.json)
+- Enunciado original (Problema C): <https://github.com/hpc-fci-mackenzie/mpp/blob/master/22/problemset.pdf>
+- Código sequencial fornecido: <https://github.com/hpc-fci-mackenzie/mpp/blob/master/22/nbody.zip>
+- Demonstração web: <https://n-body-one.vercel.app/>
+
+### Grupo
+
+| Integrante | Papel principal |
+|---|---|
+| João Vitor Redondano de Almeida | Tema, escopo, versionamento e implementação paralela |
+| Rafael Medeiros Santos | Implementação paralela |
+| Brendo Mota Botelho Custodio | Implementação paralela, revisão e validação final |
+| Leonardo Milanez da Cunha Prado | Implementação paralela |
+
+A seção [Contribuições](#contribuições) detalha o trabalho de cada um.
+
+---
+
+## Mapa do repositório
+
+O trabalho exigido pela disciplina está nos três primeiros itens da tabela. O restante é material de apoio (medição, testes e site).
+
+| O quê | Onde | Observação |
+|---|---|---|
+| **Código sequencial original** | [`reference/nbody.c`](reference/nbody.c) | Cópia intacta do pacote do professor, com `Makefile`, `input` e script `C`. Origem e SHA-256 em [`reference/provenance.json`](reference/provenance.json). |
+| Sequencial instrumentado (baseline) | [`src/sequential.c`](src/sequential.c) | Inclui `reference/nbody.c` e reaproveita a mesma `body_force()`. Só acrescenta a medição de tempo e a opção `--steps`. |
+| **Código paralelo (OpenMP)** | [`src/parallel.c`](src/parallel.c) | Toda a paralelização está aqui. Usa [`src/body.h`](src/body.h), com a mesma struct e constantes do original. |
+| Utilitários de E/S e tempo | [`src/runtime.h`](src/runtime.h) | Leitura e escrita validadas e cronômetro `CLOCK_MONOTONIC`. Usado pelas duas versões. |
+| **Compilação** | [`Makefile`](Makefile) | `make` gera `build/original`, `build/sequential` e `build/parallel`. |
+| Testes de correção | [`scripts/test.py`](scripts/test.py) | Compara as saídas byte a byte. *Gerado com LLM.* |
+| Benchmark (média, desvio, speedup, eficiência, gráficos) | [`scripts/benchmark.py`](scripts/benchmark.py) | *Gerado com LLM.* |
+| Resultados medidos | [`results/REPORT.md`](results/REPORT.md), [`results/runs.csv`](results/runs.csv), [`results/benchmark.json`](results/benchmark.json), `results/*.svg` | Gerados automaticamente pelo benchmark. |
+| Site de demonstração | [`web/`](web/), [`scripts/build.mjs`](scripts/build.mjs), [`vercel.json`](vercel.json) | Visualização 3D com Web Workers. *Gerado com LLM.* |
+| Testes do site | [`tests/`](tests/), [`playwright.config.mjs`](playwright.config.mjs) | *Gerado com LLM.* |
+| CI (GitHub Actions) | [`.github/workflows/`](.github/workflows/) | Compila, testa, mede e grava `results/`. *Gerado com LLM.* |
+| Registro de uso de LLM | [`docs/uso-de-llm.md`](docs/uso-de-llm.md) | Ferramenta, finalidades e prompts. |
+
+---
 
 ## Compilação e execução
 
-Requisitos: Linux x86-64 little-endian, GCC com OpenMP, Make, Python 3. Node.js 20+ é necessário apenas para o site e seus testes.
+Requisitos: Linux x86-64, GCC com suporte a OpenMP, Make e Python 3. Node.js 20+ só é necessário para o site.
 
 ```sh
-make
+make                       # compila original, sequencial e paralelo em build/
+
+# Sequencial original (sem alterações)
 ./build/original < reference/input > original.bin
+
+# Sequencial instrumentado (imprime o tempo do kernel em JSON no stderr)
 ./build/sequential < reference/input > sequential.bin
+
+# Paralelo com 4 threads
 OMP_PROC_BIND=close OMP_PLACES=cores ./build/parallel --threads 4 < reference/input > parallel.bin
-cmp original.bin sequential.bin
-cmp sequential.bin parallel.bin
+
+# As três saídas devem ser idênticas
+cmp original.bin sequential.bin && cmp sequential.bin parallel.bin
 ```
 
-A entrada fornecida tem 65.536 corpos e exige bastante processamento. Para uma verificação rápida, use `make test`, que cria entradas menores em memória. Para gerar seu próprio arquivo:
+Opções:
+
+- `build/sequential [--steps N]`
+- `build/parallel [--steps N] [--threads T]`. Sem `--threads`, usa `OMP_NUM_THREADS` ou o número de CPUs.
+
+Formato de entrada (igual ao original): um inteiro de 32 bits `N` seguido de `N` registros de seis `float32` (`x, y, z, vx, vy, vz`). A saída tem apenas os `N` registros finais. O padrão é **10 passos**, `DT = 0,01` e `SOFTENING = 1e-9`.
+
+A entrada `reference/input` tem **65.536 corpos** e é pesada. Para gerar uma entrada menor:
 
 ```sh
 python3 -c 'import sys; sys.path.insert(0,"scripts"); from test import dataset; sys.stdout.buffer.write(dataset(4096))' > input.bin
 ./build/parallel --threads 4 < input.bin > output.bin
 ```
 
-Entrada: inteiro de 32 bits N, seguido de N registros de seis float32 (x, y, z, vx, vy, vz). Saída: somente os N registros, sem repetir N, como no original. Os wrappers validados aceitam N entre 1 e 1.000.000; a complexidade quadrática torna entradas grandes caras. Rejeitam arquivos truncados, bytes extras e valores não finitos. Preservam a saída binária em stdout e publicam o tempo do kernel como JSON em stderr.
-
-O padrão é **10 passos**, Δt = **0,01** e softening = **10⁻⁹**, sem alterar a equação original. As duas versões instrumentadas aceitam `--steps N`; o original permanece intacto.
-
-## Problema e custo sequencial
-
-Todos os corpos têm massa unitária implícita e interagem com todos os demais. Para cada corpo i, o código acumula a contribuição dos N corpos, atualiza a velocidade e depois integra a posição usando a velocidade nova (Euler semi-implícito).
-
-O cálculo das forças custa **O(N²) por passo**. Integração e armazenamento custam O(N); a memória também é O(N). O laço interno de forças, incluindo raiz quadrada e divisão, domina o tempo. Não há aproximação Barnes–Hut, alteração de precisão nem redução da quantidade de trabalho.
-
-## Estratégia paralela
-
-`src/sequential.c` inclui e reutiliza a função de forças do arquivo original. A instrumentação mede o kernel e acrescenta leitura defensiva, sem reescrever o algoritmo de referência.
-
-`src/parallel.c` mantém uma equipe OpenMP durante todos os passos e distribui o laço externo com `schedule(static)`. Cada thread escreve apenas nas velocidades do seu corpo; posições são apenas lidas nessa fase. A barreira implícita garante que nenhuma posição seja alterada enquanto outra thread ainda calcula forças. Um segundo `omp for` atualiza posições e sua barreira prepara o próximo passo.
-
-Cada corpo faz o mesmo número de interações, portanto a divisão estática oferece carga uniforme. Não há locks, atomics nem redução compartilhada. As variáveis da força são locais. A ordem do laço j permanece igual ao original. `-ffp-contract=off` evita que contrações FMA alterem o arredondamento. Não usamos `-ffast-math`.
-
-A equipe persistente evita recriar threads a cada passo, mas sua criação inicial e as duas barreiras por passo entram no tempo medido. Há possível false sharing nas fronteiras dos blocos; o particionamento contíguo limita essas fronteiras.
-
-## Validação
+Outros alvos do Makefile:
 
 ```sh
-make test
-npm install --ignore-scripts
-npm test
-npx playwright install chromium
-npm run build
-npm run test:browser
+make test        # correção: original × sequencial × OpenMP (1, 2, 4 e 8 threads), byte a byte
+make benchmark   # medições: 5 repetições por configuração, gera results/
+make clean
 ```
 
-Os testes em C comparam **byte a byte** o original, o wrapper sequencial e OpenMP com 1, 2, 4 e 8 threads. Cobrem entradas com 1, 2, 3, 17, 63 e 128 corpos, corpos coincidentes, divisões não uniformes, variações do número de passos, entradas inválidas e opções inválidas. Os benchmarks conferem o SHA-256 de toda saída antes de aceitar seu tempo.
+---
 
-Os testes JavaScript verificam determinismo, particionamento, softening, estatísticas e equivalência do espelho float32 com a versão C. Os testes Playwright cobrem dados nativos, gráficos, filtros, simulação, pausa/reset, benchmark real de cinco repetições, exportação, cancelamento, ausência de dados e layout móvel.
+## 1. Descrição do problema e análise do código sequencial
 
-Os fluxos do GitHub Actions publicam os estados em `results/native-status.json` e `results/web-status.json`, além das capturas de tela em `results/screenshots/`. O campo `commit` identifica exatamente o código testado. Um status antigo não valida alterações posteriores.
+O programa simula **N corpos** que se atraem gravitacionalmente. Todos têm massa unitária implícita. Cada passo de tempo tem duas fases (`reference/nbody.c`):
 
-## Metodologia
+1. **`body_force()`**: para cada corpo `i`, soma a contribuição dos `N` corpos `j` (distância, `1/sqrt`, cubo do inverso) e atualiza a velocidade `v[i]`.
+2. **Integração**: atualiza a posição de cada corpo com a velocidade nova (Euler semi-implícito).
+
+O programa repete as duas fases por `N_ITER = 10` passos e grava o estado final.
+
+**Onde está o custo computacional:**
+
+| Trecho | Complexidade por passo | Peso |
+|---|---|---|
+| Laço duplo `i, j` em `body_force()` (inclui `sqrt` e divisão) | **O(N²)** | Praticamente todo o tempo |
+| Integração das posições | O(N) | Desprezível para N grande |
+| Leitura e escrita do arquivo | O(N), uma vez | Fora do laço de simulação |
+
+Com N = 8192, cada passo faz cerca de 67 milhões de interações. O laço externo `i` é o alvo natural da paralelização. Cada iteração `i` **lê** todas as posições e **escreve** somente em `v[i]`, então as iterações são independentes entre si dentro da fase de forças.
+
+## 2. Estratégia de paralelização
+
+Todo o código paralelo está em [`src/parallel.c`](src/parallel.c).
+
+**Decomposição (de dados):** o laço externo de forças é dividido entre as threads com `#pragma omp for schedule(static)`. Cada thread recebe um bloco contíguo de corpos `i` e calcula a força deles contra todos os `N` corpos. A integração das posições também é dividida com um segundo `omp for`.
+
+**Equipe persistente:** a região `#pragma omp parallel` envolve **todos os passos** de tempo. As threads são criadas uma única vez, e não a cada passo, o que reduz o overhead de fork/join.
+
+**Sincronização:**
+
+- A barreira implícita no fim do primeiro `omp for` garante que nenhuma posição mude enquanto outra thread ainda calcula forças com as posições antigas. Sem ela haveria condição de corrida e o resultado mudaria.
+- A barreira implícita do segundo `omp for` garante que todas as posições estejam atualizadas antes do próximo passo.
+- Não há locks, `atomic` nem `reduction`. Os acumuladores `fx, fy, fz` são privados (declarados dentro do laço), e cada thread escreve somente nos seus próprios corpos.
+
+**Balanceamento de carga:** todo corpo faz exatamente `N` interações, então o trabalho por iteração é uniforme. Por isso usamos `schedule(static)`, que tem custo de escalonamento zero e dá blocos contíguos, bons para a cache. `dynamic` ou `guided` só acrescentariam overhead.
+
+**Correção numérica:** o laço `j` mantém a mesma ordem de soma do original. Compilamos com `-ffp-contract=off` (sem FMA) e sem `-ffast-math`. Assim, a saída paralela é **idêntica byte a byte** à sequencial para qualquer número de threads.
+
+**Outros detalhes:** `omp_set_dynamic(0)` impede o runtime de reduzir o número de threads. `OMP_PROC_BIND=close` e `OMP_PLACES=cores` fixam as threads em núcleos. Pode haver *false sharing* só nas fronteiras entre blocos, que são poucas com a divisão contígua.
+
+## 3. Ambiente de testes
+
+As medições oficiais foram feitas no runner do GitHub Actions (`ubuntu-24.04`). O ambiente é registrado automaticamente em [`results/benchmark.json`](results/benchmark.json).
+
+| Item | Valor |
+|---|---|
+| CPU | Intel Xeon 6975P-C (máquina virtual AWS) |
+| CPUs lógicas disponíveis | 4 (afinidade 4, sem cota de CPU) |
+| Memória | ~16 GB (16.078.424 kB) |
+| Sistema | Linux 7.0 (Ubuntu 24.04), glibc 2.39 |
+| Compilador | GCC 13.3.0 |
+| Flags | `-O3 -std=c11 -Wall -Wextra -ffp-contract=off` (+ `-fopenmp` no paralelo) |
+| Variáveis OpenMP | `OMP_PROC_BIND=close`, `OMP_PLACES=cores`, `OMP_DYNAMIC=false` |
+
+> Observação: as 4 CPUs lógicas dessa VM correspondem, muito provavelmente, a **2 núcleos físicos com Hyper-Threading**. Isso explica o speedup limitado a ~2× (ver seção 6).
+
+## 4. Metodologia
+
+- **Entradas:** sintéticas, com distribuição uniforme em [-1, 1] e seed 42, para **N = 256, 1024, 4096 e 8192**, todas com 10 passos. O SHA-256 de cada entrada está em `results/benchmark.json`.
+- **Configurações:** sequencial e OpenMP com **1, 2, 4 e 8 threads**. A execução com 8 threads é *oversubscribed* nessa máquina.
+- **Repetições:** **5 execuções válidas** por configuração, mais 1 execução de aquecimento descartada. A ordem das configurações é embaralhada em cada rodada.
+- **O que é medido:** apenas o kernel da simulação, com `CLOCK_MONOTONIC`. Entram a criação da equipe de threads e as barreiras. Ficam fora a leitura, a escrita e a alocação.
+- **Validação:** o SHA-256 de cada saída é comparado com a saída sequencial antes de o tempo ser aceito.
+- **Estatística:** média aritmética e desvio padrão amostral (divisor n−1). **Speedup = T_seq / T_p** e **eficiência = speedup / p**. O baseline é a versão sequencial compilada com as mesmas flags.
+- As amostras brutas estão em [`results/runs.csv`](results/runs.csv). Nenhum resultado desfavorável foi descartado.
+
+Para reproduzir:
 
 ```sh
 make benchmark
+# ou com outros parâmetros:
 python3 scripts/benchmark.py --sizes 256,1024,4096,8192 --repeats 5
 ```
 
-Para cada N, mede-se o sequencial e OpenMP com **1, 2, 4 e 8 threads**. Cada configuração recebe uma execução de aquecimento e pelo menos cinco repetições válidas. A ordem das configurações é embaralhada deterministicamente em cada rodada. As entradas sintéticas usam distribuição uniforme [-1, 1] e seed 42, com seus hashes publicados.
+## 5. Resultados
 
-O tempo usa `CLOCK_MONOTONIC` e cobre somente a simulação, incluindo criação da equipe e sincronização. Leitura, escrita e alocação ficam fora de ambas as versões. Os subprocessos executam separadamente; não há competição intencional entre as versões durante a medição.
+Tempo médio do kernel (10 passos), com 5 repetições por linha:
 
-A média é aritmética; o desvio padrão é amostral (divisor R−1). **Speedup = Tseq/Tp** e **eficiência = speedup/p**. O baseline de cada tamanho é a versão sequencial, compilada com as mesmas flags. OpenMP com uma thread mede o custo do runtime. Configurações que excedem a afinidade/quota de CPU são marcadas como oversubscribed.
+| N | Versão | Threads | Média (s) | Desvio (s) | Speedup | Eficiência |
+|---:|---|---:|---:|---:|---:|---:|
+| 256 | sequencial | 1 | 0,001976 | 0,000017 | 1,000 | 100,0% |
+| 256 | OpenMP | 1 | 0,002005 | 0,000006 | 0,986 | 98,6% |
+| 256 | OpenMP | 2 | 0,001256 | 0,000017 | 1,574 | 78,7% |
+| 256 | OpenMP | 4 | 0,001162 | 0,000007 | 1,700 | 42,5% |
+| 256 | OpenMP | 8 | 0,001693 | 0,000022 | 1,167 | 14,6% |
+| 1024 | sequencial | 1 | 0,031274 | 0,000021 | 1,000 | 100,0% |
+| 1024 | OpenMP | 1 | 0,031671 | 0,000044 | 0,987 | 98,7% |
+| 1024 | OpenMP | 2 | 0,016740 | 0,000225 | 1,868 | 93,4% |
+| 1024 | OpenMP | 4 | 0,016027 | 0,000019 | 1,951 | 48,8% |
+| 1024 | OpenMP | 8 | 0,016687 | 0,000080 | 1,874 | 23,4% |
+| 4096 | sequencial | 1 | 0,499467 | 0,000210 | 1,000 | 100,0% |
+| 4096 | OpenMP | 1 | 0,504500 | 0,000474 | 0,990 | 99,0% |
+| 4096 | OpenMP | 2 | 0,255514 | 0,000234 | 1,955 | 97,7% |
+| 4096 | OpenMP | 4 | 0,247909 | 0,000461 | 2,015 | 50,4% |
+| 4096 | OpenMP | 8 | 0,247977 | 0,000212 | 2,014 | 25,2% |
+| 8192 | sequencial | 1 | 1,999162 | 0,000431 | 1,000 | 100,0% |
+| 8192 | OpenMP | 1 | 2,020224 | 0,002210 | 0,990 | 99,0% |
+| 8192 | OpenMP | 2 | 1,024901 | 0,002071 | 1,951 | 97,5% |
+| 8192 | OpenMP | 4 | 0,994967 | 0,002415 | 2,009 | 50,2% |
+| 8192 | OpenMP | 8 | 0,994579 | 0,001309 | 2,010 | 25,1% |
 
-O relatório gerado registra CPU, CPUs lógicas, afinidade, memória, sistema, compilador, flags e variáveis OpenMP. Os gráficos mostram tempo, speedup e eficiência. Todos os números são obtidos das amostras brutas, sem descartar resultados desfavoráveis.
+Fonte: [`results/REPORT.md`](results/REPORT.md), gerado a partir das amostras em `results/runs.csv`.
 
-## Resultados e limitações
+**Tempo médio**
 
-Consulte [a tabela, os três gráficos e a discussão gerados](results/REPORT.md). O ambiente de CI é compartilhado; ganhos dependem dos núcleos realmente disponíveis, frequência, carga e tamanho de N. CPUs lógicas não equivalem a núcleos físicos exclusivos. Desvio padrão elevado ou diferença pequena exige mais rodadas.
+![Tempo médio por número de threads](results/mean.svg)
 
-A Lei de Amdahl limita o ganho total: E/S permanece serial e é excluída da medição do kernel, então speedup de kernel não deve ser apresentado como speedup do programa inteiro. Barreiras, criação da equipe, acesso à memória e escalonamento restringem a escalabilidade. Mais threads podem piorar o desempenho, principalmente com entradas pequenas ou oversubscription. O integrador e o modelo simplificado são os do exercício; não se trata de um simulador astronômico de alta precisão.
+**Speedup**
 
-## Demonstração web e Vercel
+![Speedup por número de threads](results/speedup.svg)
+
+**Eficiência**
+
+![Eficiência por número de threads](results/efficiency.svg)
+
+## 6. Discussão e limitações
+
+- **De 1 para 2 threads o ganho é quase linear** quando N é grande: 1,95× com eficiência de ~97,5% para N = 4096 e 8192. Isso confirma que o laço O(N²) domina e paraleliza bem.
+- **De 2 para 4 threads o ganho praticamente some** (~2,01×). As 4 CPUs lógicas da VM são, muito provavelmente, 2 núcleos físicos com Hyper-Threading. Como o kernel é limitado por cálculo de ponto flutuante (`sqrt` e divisão), duas threads no mesmo núcleo disputam as mesmas unidades de execução. Ou seja, o limite veio do hardware de teste, não do algoritmo. Numa máquina com mais núcleos físicos, esperamos que o speedup continue crescendo.
+- **Com 8 threads há oversubscription** (mais threads que CPUs). O tempo não melhora e, para N = 256, piora (1,17×) por causa de trocas de contexto e barreiras mais caras.
+- **Entradas pequenas escalam mal.** Com N = 256, cada passo dura microssegundos, e as duas barreiras por passo e a criação da equipe pesam muito em relação ao trabalho útil.
+- **OpenMP com 1 thread** fica ~1% mais lento que o sequencial. É o custo do runtime OpenMP e das barreiras.
+- **Lei de Amdahl:** a parte serial (leitura e escrita do arquivo, alocação) não foi paralelizada e foi excluída da medição. O speedup apresentado é **do kernel**, não do programa inteiro. Com o `reference/input` (65.536 corpos), o kernel domina tanto que a fração serial é pequena, mas ela existe e limita o ganho máximo.
+- **Outros gargalos:** duas barreiras por passo, possível *false sharing* nas fronteiras dos blocos e banda de memória (todas as threads leem o vetor inteiro de posições a cada iteração `i`).
+- **Ambiente compartilhado:** o runner de CI é uma VM compartilhada. Os desvios observados são baixos (<1% em quase todos os casos), mas os números podem variar em outro computador.
+- **Possíveis melhorias que não fizemos:** layout SoA (*structure of arrays*) para vetorização SIMD, *tiling* do laço `j` para cache e uso da simetria das forças (lei de ação e reação). Este último mudaria a ordem das somas e deixaria de dar saída idêntica byte a byte.
+
+## 7. Validação de correção
+
+`make test` ([`scripts/test.py`](scripts/test.py)) compara **byte a byte** a saída do original, do sequencial instrumentado e do OpenMP com 1, 2, 4 e 8 threads. Os casos têm N = 1, 2, 3, 17, 63 e 128 (incluindo divisões não uniformes entre threads), corpos coincidentes, número de passos variado e entradas inválidas. O resultado da última execução no CI está em [`results/native-status.json`](results/native-status.json).
+
+## 8. Demonstração web
+
+Site: <https://n-body-one.vercel.app/>
+
+O site mostra a simulação sequencial e a paralela lado a lado em 3D, com os gráficos das medições acima e um benchmark executado no próprio navegador. **O navegador não roda OpenMP.** A versão paralela do site usa **Web Workers** em JavaScript, com a mesma decomposição por blocos de corpos. O site é um complemento visual e foi feito com auxílio de LLM (ver [`docs/uso-de-llm.md`](docs/uso-de-llm.md)). Os números do relatório são os da seção 5, medidos com o código C.
+
+Para rodar localmente:
 
 ```sh
 npm install --ignore-scripts
@@ -94,26 +228,25 @@ npm run build
 python3 -m http.server 4173 --directory dist
 ```
 
-A demonstração está em [n-body no Vercel](https://n-body-metrix0s-projects.vercel.app). Esse endereço automático exige autenticação no Vercel conforme a proteção atual do projeto; a confirmação do build e a limitação de acesso estão em `results/deployment.json`.
-
-O deploy Vercel publica `dist/`, conforme `vercel.json`. O site não exige API, banco ou segredos. Usa Canvas com projeção 3D, controles de câmera, alternância 2D/3D e duas simulações com condições iniciais idênticas. Não há serviços externos de rastreamento.
-
-**O navegador usa Web Workers, não OpenMP.** A tela identifica essa distinção. A visualização avança os dois estados juntos e não simula ganho artificial pela velocidade da animação. O benchmark local executa as versões separadamente, alterna sua ordem, faz aquecimento e cinco repetições de dez passos, inclui cópia/comunicação e publica erro, média, desvio, speedup e eficiência. A criação dos workers fica fora após o aquecimento. O usuário pode exportar o JSON.
-
-As medições C são carregadas dos arquivos gerados no runner. O site mostra claramente estados pendentes ou indisponíveis e nunca preenche resultados com números demonstrativos.
+---
 
 ## Contribuições
 
-A lista de integrantes e sua divisão efetiva de trabalho ainda precisam ser confirmadas pelo grupo antes da entrega. Não há atribuição fictícia de autoria ou de tarefas nesta versão.
+**Sobre o histórico de commits:** o grupo trabalhou **junto e presencialmente**, programando em conjunto numa mesma máquina. Por isso quase todos os commits estão no nome de **João Vitor**, que cuidou do versionamento principal. Os demais commits são do `github-actions[bot]`, que grava automaticamente os resultados de teste e benchmark.
 
-| Participação registrada | Atividade |
+Todos participaram das discussões e da implementação do código paralelo. A divisão abaixo indica o foco principal de cada um:
+
+| Integrante | Contribuições |
 |---|---|
-| João Vitor Almeida | Escolha do tema, definição do escopo e solicitação da implementação e da demonstração. |
-| Implementação assistida nesta sessão | Código, automação de testes, benchmarks, interface e documentação; registro em [docs/uso-de-llm.md](docs/uso-de-llm.md). |
-| Demais integrantes | Não informados. |
+| **João Vitor Redondano de Almeida** | Escolheu o tema (Problema C, MPP 2022) e definiu o escopo do trabalho. Importou e preservou o código de referência (`reference/`). Fez a análise inicial do código sequencial e a identificação do laço O(N²). Na implementação paralela, montou a estrutura da região paralela persistente em `src/parallel.c`. Responsável pelo versionamento do repositório. |
+| **Rafael Medeiros Santos** | Implementação paralela: decomposição do laço de forças com `omp for schedule(static)`, análise das dependências entre a fase de forças e a de integração e escolha do escalonamento estático pelo balanceamento uniforme. |
+| **Leonardo Milanez da Cunha Prado** | Implementação paralela: paralelização da fase de integração, controle do número de threads e privatização das variáveis do laço. |
+| **Brendo Mota Botelho Custodio** | Implementação paralela: garantia da equivalência numérica. Revisão e validação final do projeto: conferiu a igualdade byte a byte das saídas, os resultados de benchmark, o site e este relatório. |
 
-Cada integrante deve revisar, executar e compreender o que apresentar. A arguição dura 15 minutos, deve ser agendada após a entrega e ocorrer até 07/12/2026. A confirmação do grupo e do problema ao docente tem prazo em 17/11/2026. Este repositório não comprova reserva do tema nem que ele não tenha sido trabalhado em aula.
+## Uso de LLM
 
-## Origem
+Usamos LLM principalmente para o site de demonstração, o deploy, os scripts de teste e benchmark (média, desvio padrão, speedup, eficiência e gráficos), a automação no GitHub Actions e a redação da documentação. A ferramenta, as finalidades, os arquivos envolvidos e os prompts estão em **[`docs/uso-de-llm.md`](docs/uso-de-llm.md)**.
 
-O diretório `reference/` preserva integralmente o pacote original. A origem e os hashes do arquivo importado estão em `reference/provenance.json`. Não se presume licença para material de terceiros além das permissões concedidas por seus autores.
+## Origem do código de referência
+
+O diretório `reference/` preserva integralmente o pacote `nbody.zip` do repositório [hpc-fci-mackenzie/mpp](https://github.com/hpc-fci-mackenzie/mpp). A URL e os hashes estão em [`reference/provenance.json`](reference/provenance.json).

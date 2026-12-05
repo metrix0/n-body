@@ -42,7 +42,6 @@ int main(int argc, char **argv) {
         p[i].vy += DT * fy;
         p[i].vz += DT * fz;
       }
-      /* The force loop must finish before any position changes. */
       #pragma omp for schedule(static)
       for (int i = 0; i < n; i++) {
         p[i].x += p[i].vx * DT;
