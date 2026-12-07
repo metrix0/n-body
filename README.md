@@ -125,36 +125,44 @@ Todo o código paralelo está em [`src/parallel.c`](src/parallel.c).
 
 ## 3. Ambiente de testes
 
-As medições oficiais foram feitas no runner do GitHub Actions (`ubuntu-24.04`). O ambiente é registrado automaticamente em [`results/benchmark.json`](results/benchmark.json).
+As medições finais foram feitas num desktop local com 6 núcleos físicos. O ambiente é registrado automaticamente em [`results/local/benchmark.json`](results/local/benchmark.json).
 
 | Item | Valor |
 |---|---|
-| CPU | Intel Xeon 6975P-C (máquina virtual AWS) |
-| CPUs lógicas disponíveis | 4 (afinidade 4, sem cota de CPU) |
-| Memória | ~16 GB (16.078.424 kB) |
-| Sistema | Linux 7.0 (Ubuntu 24.04), glibc 2.39 |
-| Compilador | GCC 13.3.0 |
-| Flags | `-O3 -std=c11 -Wall -Wextra -ffp-contract=off` (+ `-fopenmp` no paralelo) |
-| Variáveis OpenMP | `OMP_PROC_BIND=close`, `OMP_PLACES=cores`, `OMP_DYNAMIC=false` |
+| CPU | Intel Core i5-8400 @ 2,80 GHz |
+| Núcleos | 6 físicos, 6 CPUs lógicas (sem Hyper-Threading) |
+| Memória | ~16 GB (17.089.183.744 bytes) |
+| Sistema | Windows 10 (build 19041) |
+| Compilador | GCC 14.1.0 (MSYS2) |
+| Flags | `-O3 -std=c11 -Wall -Wextra -ffp-contract=off` (+ `-fopenmp` no paralelo) e `-include build/windows_binary.h` |
+| Variáveis OpenMP | `OMP_PROC_BIND=false`, `OMP_DYNAMIC=false`, `OMP_PLACES` não definido |
 
-> Observação: as 4 CPUs lógicas dessa VM correspondem, muito provavelmente, a **2 núcleos físicos com Hyper-Threading**. Isso explica o speedup limitado a ~2× (ver seção 6).
+> O `scripts/windows_binary.h` só coloca a entrada e a saída padrão em modo binário, necessário no Windows; ele não altera o kernel. O libgomp do MinGW não suporta afinidade de threads, por isso as threads não ficam fixas em núcleos nessa máquina.
+
+Como comparação, o benchmark também roda automaticamente no GitHub Actions (`ubuntu-24.04`, GCC 13.3.0, `OMP_PROC_BIND=close`, `OMP_PLACES=cores`). A última execução usou uma máquina virtual AMD EPYC 9V74 com 4 CPUs lógicas; o ambiente fica em [`results/benchmark.json`](results/benchmark.json).
 
 ## 4. Metodologia
 
-- **Entradas:** sintéticas, com distribuição uniforme em [-1, 1] e seed 42, para **N = 256, 1024, 4096 e 8192**, todas com 10 passos. O SHA-256 de cada entrada está em `results/benchmark.json`.
-- **Configurações:** sequencial e OpenMP com **1, 2, 4 e 8 threads**. A execução com 8 threads é *oversubscribed* nessa máquina.
+- **Entradas:** sintéticas, com distribuição uniforme em [-1, 1] e seed 42, para **N = 256, 1024, 4096 e 8192**, todas com 10 passos. O SHA-256 de cada entrada está em `results/local/benchmark.json`.
+- **Configurações:** sequencial e OpenMP com **1, 2, 4, 6 e 8 threads** no desktop (6 = uma thread por núcleo; 8 = *oversubscribed*). No CI, com 4 CPUs, são usadas 1, 2, 4 e 8 threads.
 - **Repetições:** **5 execuções válidas** por configuração, mais 1 execução de aquecimento descartada. A ordem das configurações é embaralhada em cada rodada.
 - **O que é medido:** apenas o kernel da simulação, com `CLOCK_MONOTONIC`. Entram a criação da equipe de threads e as barreiras. Ficam fora a leitura, a escrita e a alocação.
-- **Validação:** o SHA-256 de cada saída é comparado com a saída sequencial antes de o tempo ser aceito.
+- **Validação:** antes das medições, os 75 testes de correção comparam as saídas byte a byte. Durante o benchmark, o SHA-256 de cada saída é comparado com a saída sequencial antes de o tempo ser aceito.
 - **Estatística:** média aritmética e desvio padrão amostral (divisor n−1). **Speedup = T_seq / T_p** e **eficiência = speedup / p**. O baseline é a versão sequencial compilada com as mesmas flags.
-- As amostras brutas estão em [`results/runs.csv`](results/runs.csv). Nenhum resultado desfavorável foi descartado.
+- As amostras brutas estão em [`results/local/runs.csv`](results/local/runs.csv). Nenhum resultado desfavorável foi descartado.
 
-Para reproduzir:
+Para reproduzir no Windows (GCC MinGW/MSYS2 e Python no PATH), que compila, roda os testes e grava em `results/local/`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/benchmark-windows.ps1
+```
+
+No Linux, que grava em `results/`:
 
 ```sh
 make benchmark
 # ou com outros parâmetros:
-python3 scripts/benchmark.py --sizes 256,1024,4096,8192 --repeats 5
+python3 scripts/benchmark.py --sizes 256,1024,4096,8192 --threads 1,2,4,6,8 --repeats 5
 ```
 
 ## 5. Resultados
@@ -224,14 +232,20 @@ Tabela completa e gráficos do CI: [`results/REPORT.md`](results/REPORT.md). Ess
 
 ## 6. Discussão e limitações
 
-- **De 1 para 2 threads o ganho é quase linear** quando N é grande: 1,95× com eficiência de ~97,5% para N = 4096 e 8192. Isso confirma que o laço O(N²) domina e paraleliza bem.
-- **De 2 para 4 threads o ganho praticamente some** (~2,01×). As 4 CPUs lógicas da VM são, muito provavelmente, 2 núcleos físicos com Hyper-Threading. Como o kernel é limitado por cálculo de ponto flutuante (`sqrt` e divisão), duas threads no mesmo núcleo disputam as mesmas unidades de execução. Ou seja, o limite veio do hardware de teste, não do algoritmo. Numa máquina com mais núcleos físicos, esperamos que o speedup continue crescendo.
-- **Com 8 threads há oversubscription** (mais threads que CPUs). O tempo não melhora e, para N = 256, piora (1,17×) por causa de trocas de contexto e barreiras mais caras.
-- **Entradas pequenas escalam mal.** Com N = 256, cada passo dura microssegundos, e as duas barreiras por passo e a criação da equipe pesam muito em relação ao trabalho útil.
-- **OpenMP com 1 thread** fica ~1% mais lento que o sequencial. É o custo do runtime OpenMP e das barreiras.
+- **Até 4 threads o ganho é quase linear** nas entradas grandes: com N = 8192, 1,95× com 2 threads (97,7% de eficiência) e 3,71× com 4 threads (92,7%); com N = 4096, 3,79× com 4 threads (94,6%). Isso confirma que o laço O(N²) domina e paraleliza bem.
+- **Com 6 threads, uma por núcleo, o speedup sobe para 4,06×, mas a eficiência cai para 67,7%.** O kernel quase não tem parte serial: se a perda viesse de código serial (Amdahl), a fração estimada seria a mesma em qualquer p. Ela sai em ~2,6% com 4 threads e ~9,5% com 6, então a perda vem do ambiente e da sincronização:
+  - o desktop Windows roda outros processos, que disputam os núcleos com as threads;
+  - o libgomp no Windows não fixa as threads em núcleos, e o sistema pode migrá-las;
+  - com mais núcleos ativos, o processador reduz a frequência do turbo;
+  - com `schedule(static)` e duas barreiras por passo, todas as threads esperam pela mais lenta: basta uma ser interrompida para atrasar o passo inteiro.
+- **A dispersão cresce com o número de threads.** Com 6 e 8 threads o desvio chega a 11–24% da média (por exemplo, 0,89 ± 0,21 s com 6 threads e N = 8192). O melhor tempo médio foi com 8 threads (4,39×), mas a diferença para 6 threads está dentro da dispersão, então não dá para afirmar que 8 seja sempre melhor. Com N = 4096, 6 threads foram até um pouco mais lentas que 4.
+- **Com 8 threads há oversubscription** (mais threads que núcleos). O ganho não vem de mais capacidade de cálculo; threads extras apenas preenchem o tempo em que outras ficam paradas.
+- **Entradas pequenas escalam mal.** Com N = 256, cada passo dura microssegundos: o melhor é 1,29× com 2 threads, e com 6 ou 8 threads o paralelo fica mais lento que o sequencial (0,98× e 0,97×). As barreiras e a criação da equipe pesam mais que o trabalho útil. Com N = 1024 o melhor fica em 3,59×.
+- **OpenMP com 1 thread** fica entre 0% e 3,5% mais lento que o sequencial, diferença dentro da dispersão. É o custo do runtime OpenMP e das barreiras.
+- **Comparação com o CI:** na máquina virtual do GitHub Actions, com 4 CPUs lógicas, o speedup para em ~2,0× a partir de 2 threads (provavelmente 2 núcleos físicos com Hyper-Threading, já que o kernel é limitado por ponto flutuante). No desktop com 6 núcleos físicos o mesmo código chega a 4,4×. O limite no CI era do hardware, não do algoritmo.
 - **Lei de Amdahl:** a parte serial (leitura e escrita do arquivo, alocação) não foi paralelizada e foi excluída da medição. O speedup apresentado é **do kernel**, não do programa inteiro. Com o `reference/input` (65.536 corpos), o kernel domina tanto que a fração serial é pequena, mas ela existe e limita o ganho máximo.
-- **Outros gargalos:** duas barreiras por passo, possível *false sharing* nas fronteiras dos blocos e banda de memória (todas as threads leem o vetor inteiro de posições a cada iteração `i`).
-- **Ambiente compartilhado:** o runner de CI é uma VM compartilhada. Os desvios observados são baixos (<1% em quase todos os casos), mas os números podem variar em outro computador.
+- **Outros gargalos:** possível *false sharing* nas fronteiras dos blocos e banda de memória (todas as threads leem o vetor inteiro de posições a cada iteração `i`; com N = 8192 ele tem ~192 KB e cabe no cache L3).
+- **Ambiente de medição:** o desktop não é dedicado e o CI é uma VM compartilhada. Os números podem variar em outro computador ou em outra execução.
 - **Possíveis melhorias que não fizemos:** layout SoA (*structure of arrays*) para vetorização SIMD, *tiling* do laço `j` para cache e uso da simetria das forças (lei de ação e reação). Este último mudaria a ordem das somas e deixaria de dar saída idêntica byte a byte.
 
 ## 7. Validação de correção
