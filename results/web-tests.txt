@@ -2,95 +2,133 @@
 > n-body-lab@1.0.0 test:browser
 > playwright test
 
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:09] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:36] "GET / HTTP/1.1" 200 -
 
 Running 7 tests using 1 worker
 
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:11] "GET / HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:11] "GET /style.css HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:11] "GET /app.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:11] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:11] "GET /pool.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:11] "GET /visual.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:11] "GET /data/validation.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:11] "GET /data/benchmark.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET /worker.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET /kernel.js HTTP/1.1" 304 -
-  ✓  1 tests/browser/app.spec.mjs:2:1 › native data, charts, filters and live simulation (963ms)
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET / HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET /style.css HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET /app.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET /pool.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET /visual.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET /data/benchmark.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:12] "GET /data/validation.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /worker.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /kernel.js HTTP/1.1" 304 -
-  ✓  2 tests/browser/app.spec.mjs:26:1 › five real browser benchmark repetitions and JSON export (821ms)
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET / HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /style.css HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /app.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /pool.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /visual.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /data/benchmark.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /data/validation.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /worker.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /worker.js HTTP/1.1" 304 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /worker.js HTTP/1.1" 304 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /worker.js HTTP/1.1" 304 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /worker.js HTTP/1.1" 304 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /kernel.js HTTP/1.1" 304 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /kernel.js HTTP/1.1" 304 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /kernel.js HTTP/1.1" 304 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /kernel.js HTTP/1.1" 304 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /kernel.js HTTP/1.1" 304 -
-  ✓  3 tests/browser/app.spec.mjs:43:1 › cancelling a measurement restores controls without partial results (296ms)
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET / HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /app.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:13] "GET /style.css HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /pool.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /visual.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /data/validation.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /data/benchmark.json HTTP/1.1" 200 -
-  ✓  4 tests/browser/app.spec.mjs:50:1 › mobile view fits the screen and keeps interactions usable (359ms)
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET / HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /app.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /style.css HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /pool.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /visual.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /worker.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /worker.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /worker.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /worker.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /worker.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /kernel.js HTTP/1.1" 200 -
-  ✓  5 tests/browser/app.spec.mjs:58:1 › missing native data has an honest fallback (378ms)
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET / HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /style.css HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /app.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /pool.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /visual.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /data/validation.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:14] "GET /data/benchmark.json HTTP/1.1" 200 -
-  ✓  6 tests/browser/app.spec.mjs:68:1 › scroll zoom is synchronized and does not scroll the page (479ms)
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:15] "GET / HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:15] "GET /style.css HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:15] "GET /app.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:15] "GET /kernel.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:15] "GET /visual.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:15] "GET /pool.js HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:15] "GET /data/benchmark.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:15] "GET /data/validation.json HTTP/1.1" 200 -
-[WebServer] 127.0.0.1 - - [16/Nov/2026 23:30:15] "GET /worker.js HTTP/1.1" 200 -
-  ✓  7 tests/browser/app.spec.mjs:83:1 › large inputs and current speedup are available (515ms)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /app.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /kernel.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /pool.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /visual.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /data/local/validation.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /data/local/benchmark.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /worker.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /worker.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /worker.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /kernel.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /kernel.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:37] "GET /kernel.js HTTP/1.1" 304 -
+  ✓  1 tests/browser/app.spec.mjs:2:1 › native data, charts, filters and live simulation (1.0s)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /app.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /visual.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /pool.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /kernel.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /data/local/benchmark.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /data/local/validation.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /worker.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /worker.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /worker.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /kernel.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /kernel.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:38] "GET /kernel.js HTTP/1.1" 304 -
+  ✓  2 tests/browser/app.spec.mjs:26:1 › five real browser benchmark repetitions and JSON export (940ms)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /app.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /kernel.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /pool.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /visual.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /data/local/benchmark.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /data/local/validation.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /worker.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /worker.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /worker.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /worker.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /worker.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /kernel.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /kernel.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /kernel.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /kernel.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /kernel.js HTTP/1.1" 304 -
+  ✓  3 tests/browser/app.spec.mjs:43:1 › cancelling a measurement restores controls without partial results (325ms)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /app.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /kernel.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /visual.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /pool.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /data/local/benchmark.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /data/local/validation.json HTTP/1.1" 200 -
+  ✓  4 tests/browser/app.spec.mjs:50:1 › mobile view fits the screen and keeps interactions usable (376ms)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /app.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /pool.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /kernel.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:39] "GET /visual.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:40] "GET /data/local/benchmark.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:40] "GET /data/local/validation.json HTTP/1.1" 200 -
+  ✘  5 tests/browser/app.spec.mjs:58:1 › missing native data has an honest fallback (5.2s)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:45] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:45] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:45] "GET /app.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:45] "GET /pool.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:45] "GET /kernel.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:45] "GET /visual.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:45] "GET /data/local/benchmark.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:45] "GET /data/local/validation.json HTTP/1.1" 200 -
+  ✓  6 tests/browser/app.spec.mjs:68:1 › scroll zoom is synchronized and does not scroll the page (554ms)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:46] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:46] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:46] "GET /app.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:46] "GET /kernel.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:46] "GET /visual.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:46] "GET /pool.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:46] "GET /data/local/validation.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:46] "GET /data/local/benchmark.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 20:45:46] "GET /worker.js HTTP/1.1" 200 -
+  ✓  7 tests/browser/app.spec.mjs:83:1 › large inputs and current speedup are available (577ms)
 
-  7 passed (6.4s)
+
+  1) tests/browser/app.spec.mjs:58:1 › missing native data has an honest fallback ──────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('#native-status')
+    Expected substring: [32m"indisponíveis"[39m
+    Received string:    [31m"Medições reais · Intel Core i5-8400 @ 2.80 GHz · 6 CPUs lógicas disponíveis · desktop local (Windows, sem afinidade OpenMP). * indica mais threads que CPUs disponíveis."[39m
+    Timeout: 5000ms
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('#native-status')[22m
+    [2m    9 × locator resolved to <div role="status" class="notice" id="native-status">Medições reais · Intel Core i5-8400 @ 2.80 GHz · …</div>[22m
+    [2m      - unexpected value "Medições reais · Intel Core i5-8400 @ 2.80 GHz · 6 CPUs lógicas disponíveis · desktop local (Windows, sem afinidade OpenMP). * indica mais threads que CPUs disponíveis."[22m
+
+
+      59 |   await page.route('**/data/*.json',route=>route.fulfill({status:404,body:'Not found'}));
+      60 |   await page.goto('/');
+    > 61 |   await expect(page.locator('#native-status')).toContainText('indisponíveis');
+         |                                                ^
+      62 |   await expect(page.locator('#best-speedup')).toHaveText('—');
+      63 |   await page.selectOption('#bodies','256');await page.click('#play');
+      64 |   await expect(page.locator('#seq-steps')).not.toHaveText('0');
+        at /home/runner/work/n-body/n-body/tests/browser/app.spec.mjs:61:48
+
+    Error Context: test-results/app-missing-native-data-has-an-honest-fallback/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/app-missing-native-data-has-an-honest-fallback/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/app-missing-native-data-has-an-honest-fallback/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/app.spec.mjs:58:1 › missing native data has an honest fallback ───────────────────
+  6 passed (10.8s)
