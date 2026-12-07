@@ -6,4 +6,6 @@ for (const name of ['benchmark.json', 'runs.csv', 'validation.json', 'REPORT.md'
   try { await access('results/' + name); await cp('results/' + name, 'dist/data/' + name); }
   catch (e) { if (e.code !== 'ENOENT') throw e; }
 }
+try { await access('results/local/benchmark.json'); await cp('results/local', 'dist/data/local', { recursive: true }); }
+catch (e) { if (e.code !== 'ENOENT') throw e; }
 console.log('Static application built in dist/');

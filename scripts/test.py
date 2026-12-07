@@ -51,8 +51,9 @@ def check():
             assert run(exe, dataset(1), *args).returncode != 0
             cases += 1
     report = {"passed": cases, "reference": "byte-for-byte", "threads": [1, 2, 4, 8]}
-    Path("results").mkdir(exist_ok=True)
-    Path("results/validation.json").write_text(json.dumps(report, indent=2) + "\n")
+    destination = Path(os.environ.get("NBODY_VALIDATION_PATH", "results/validation.json"))
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
 
 if __name__ == "__main__":

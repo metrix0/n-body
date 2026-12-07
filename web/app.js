@@ -202,11 +202,17 @@ $('chart-metric').addEventListener('change',()=>{if(nativeData)renderChart();});
 $('table-size').addEventListener('change',()=>{if(nativeData)renderTable();});
 async function loadNative(){
   try{
-    const [response,validationResponse]=await Promise.all([fetch('./data/benchmark.json'),fetch('./data/validation.json')]);
+    let dataset='./data/local', local=true;
+    let [response,validationResponse]=await Promise.all([fetch(dataset+'/benchmark.json'),fetch(dataset+'/validation.json')]);
+    if(!response.ok||!validationResponse.ok){
+      dataset='./data';local=false;
+      [response,validationResponse]=await Promise.all([fetch(dataset+'/benchmark.json'),fetch(dataset+'/validation.json')]);
+    }
     if(!response.ok||!validationResponse.ok)throw new Error('Dados ainda indisponíveis.');
     const data=await response.json(),validation=await validationResponse.json();
     if(data.schema!==1||!Array.isArray(data.rows)||data.rows.length===0||data.rows.some(r=>!Number.isFinite(r.mean)||r.mean<=0||r.repeats<5))throw new Error('Dados de benchmark inválidos.');
     nativeData=data;
+    $('raw-data').href=dataset+'/runs.csv';
     const best=data.rows.filter(r=>r.mode==='openmp').reduce((a,b)=>a.speedup>b.speedup?a:b);
     const baseline=data.rows.find(r=>r.mode==='sequential'&&r.n===best.n);
     $('best-speedup').textContent=fmt(best.speedup)+'×';
@@ -216,7 +222,7 @@ async function loadNative(){
     $('native-validation').textContent=validation.reference==='byte-for-byte'?'Idêntico':'Conferido';
     $('validation-detail').textContent=validation.passed+' verificações automatizadas';
     $('native-repeats').textContent=String(data.methodology.repeats);
-    $('native-status').textContent='Medições reais · '+data.environment.cpu+' · '+data.environment.affinity_cpus+' CPUs lógicas disponíveis · runner compartilhado. * indica mais threads que CPUs disponíveis.';
+    $('native-status').textContent='Medições reais · '+data.environment.cpu+' · '+data.environment.affinity_cpus+' CPUs lógicas disponíveis · '+(local?'desktop local (Windows, sem afinidade OpenMP)':'runner compartilhado')+'. * indica mais threads que CPUs disponíveis.';
     for(const n of [...new Set(data.rows.map(r=>r.n))]){const option=make('option',integer(n)+' corpos');option.value=String(n);$('table-size').append(option);}
     renderTable();renderChart();
     const dl=make('dl');

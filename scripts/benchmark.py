@@ -64,15 +64,30 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--sizes", default="256,1024,4096,8192")
     parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--threads", default="1,2,4,8")
+    parser.add_argument("--output", default="results")
     args=parser.parse_args()
     if args.repeats < 5:
         parser.error("At least five repetitions are required")
     sizes=[int(s) for s in args.sizes.split(",")]
     if any(n < 1 or n > 32768 for n in sizes):
         parser.error("Sizes must be in 1..32768")
-    os.environ.update(OMP_PROC_BIND="close", OMP_PLACES="cores", OMP_DYNAMIC="false")
+    windows = os.name == "nt"
+    if windows:
+        os.environ.pop("OMP_PLACES", None)
+        os.environ.update(OMP_PROC_BIND="false", OMP_DYNAMIC="false")
+    else:
+        os.environ.update(OMP_PROC_BIND="close", OMP_PLACES="cores", OMP_DYNAMIC="false")
     env=cpu_info()
-    threads=[1,2,4,8]
+    if windows:
+        hardware=json.loads(command("powershell", "-NoProfile", "-Command", "$p=Get-CimInstance Win32_Processor; $m=Get-CimInstance Win32_ComputerSystem; @{cpu=$p.Name;physical_cores=$p.NumberOfCores;memory=$m.TotalPhysicalMemory}|ConvertTo-Json -Compress"))
+        env.update(hardware)
+        env["memory"]=str(env["memory"])+" bytes"
+        env["binding"]={"OMP_PROC_BIND":"false","OMP_DYNAMIC":"false","OMP_PLACES":"unset (libgomp affinity unsupported on Windows)"}
+        env["flags"] += "; -include build/windows_binary.h (binary stdin/stdout only)"
+    threads=[int(p) for p in args.threads.split(",")]
+    if len(set(threads)) != len(threads) or any(p < 1 or p > 1024 for p in threads):
+        parser.error("Threads must be distinct and in 1..1024")
     configs=[("sequential",1)]+[("openmp",p) for p in threads]
     raw=[]
     inputs=[]
@@ -105,14 +120,14 @@ def main():
             mean=statistics.mean(samples)
             speedup=baseline/mean
             rows.append({"n":n,"mode":mode,"threads":p,"mean":mean,"stddev":statistics.stdev(samples),"speedup":speedup,"efficiency":speedup/p,"samples":samples,"repeats":len(samples),"oversubscribed":p > min(env["affinity_cpus"] or p, env["cpu_quota"] or p)})
-    result={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"source_commit":os.environ.get("GITHUB_SHA",command("git","rev-parse","HEAD")),"environment":env,"methodology":{"steps":10,"repeats":args.repeats,"timing":"CLOCK_MONOTONIC: simulation kernel only; includes OpenMP team creation and barriers, excludes input/output and allocation","order":"deterministically shuffled per round","warmup":"one unmeasured run per configuration and size","validation":"SHA-256 of every final state equals sequential output","environment_note":"Shared CI runner; measurements depend on load and available CPU time."},"inputs":inputs,"rows":rows,"raw":raw}
-    root=Path("results");root.mkdir(exist_ok=True)
+    result={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"source_commit":os.environ.get("GITHUB_SHA",command("git","rev-parse","HEAD")),"environment":env,"methodology":{"steps":10,"repeats":args.repeats,"timing":"CLOCK_MONOTONIC: simulation kernel only; includes OpenMP team creation and barriers, excludes input/output and allocation","order":"deterministically shuffled per round","warmup":"one unmeasured run per configuration and size","validation":"SHA-256 of every final state equals sequential output","environment_note":"Local Windows desktop; measurements depend on load and available CPU time. MinGW libgomp does not support affinity." if windows else "Shared CI runner; measurements depend on load and available CPU time."},"inputs":inputs,"rows":rows,"raw":raw}
+    root=Path(args.output);root.mkdir(exist_ok=True)
     (root/"benchmark.json").write_text(json.dumps(result,indent=2)+"\n")
     with (root/"runs.csv").open("w",newline="") as f:
         writer=csv.DictWriter(f,fieldnames=raw[0].keys());writer.writeheader();writer.writerows(raw)
     for metric,label in (("mean","Tempo (s)"),("speedup","Speedup"),("efficiency","Eficiência")):
         (root/f"{metric}.svg").write_text(chart(rows,metric,label))
-    report=["# Resultados medidos\n",f"Commit: `{result['source_commit']}`\n",f"CPU: {env['cpu']}. CPUs lógicas: {env['logical_cpus']}; afinidade: {env['affinity_cpus']}; quota: {env['cpu_quota']}. Memória: {env['memory']}.\n",f"Compilador: {env['compiler']}. Flags: `{env['flags']}`.\n","Cinco repetições ou mais, uma execução de aquecimento por configuração e tamanho; ordem alternada deterministicamente. Tempo do kernel, incluindo criação da equipe e barreiras; sem E/S e alocação. Todas as saídas conferidas por SHA-256. Ambiente de CI compartilhado: não representa desempenho garantido em outro computador.\n","| N | Versão | Threads | Média (s) | Desvio (s) | Speedup | Eficiência |\n|---:|---|---:|---:|---:|---:|---:|"]
+    report=["# Resultados medidos\n",f"Commit: `{result['source_commit']}`\n",f"CPU: {env['cpu']}. CPUs lógicas: {env['logical_cpus']}; afinidade: {env['affinity_cpus']}; quota: {env['cpu_quota']}. Memória: {env['memory']}.\n",f"Compilador: {env['compiler']}. Flags: `{env['flags']}`.\n",f"Cinco repetições ou mais, uma execução de aquecimento por configuração e tamanho; ordem alternada deterministicamente. Tempo do kernel, incluindo criação da equipe e barreiras; sem E/S e alocação. Todas as saídas conferidas por SHA-256. {'Desktop Windows local, sem afinidade OpenMP' if windows else 'Ambiente de CI compartilhado'}: não representa desempenho garantido em outro computador.\n","| N | Versão | Threads | Média (s) | Desvio (s) | Speedup | Eficiência |\n|---:|---|---:|---:|---:|---:|---:|"]
     for r in rows:
         report.append(f"| {r['n']} | {r['mode']} | {r['threads']} | {r['mean']:.6f} | {r['stddev']:.6f} | {r['speedup']:.3f} | {100*r['efficiency']:.1f}% |")
     report.extend(["\n![Tempo](mean.svg)\n","![Speedup](speedup.svg)\n","![Eficiência](efficiency.svg)\n","## Discussão\n","Para cada tamanho, o baseline é a versão sequencial compilada com as mesmas flags. O OpenMP com uma thread mede seu overhead. Casos com mais threads do que CPUs disponíveis estão marcados como oversubscribed no JSON e devem ser interpretados separadamente.\n"])

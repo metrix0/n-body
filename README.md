@@ -198,6 +198,25 @@ Fonte: [`results/REPORT.md`](results/REPORT.md), gerado a partir das amostras em
 
 ![Eficiência por número de threads](results/efficiency.svg)
 
+### Benchmark complementar: desktop local (07/12/2026)
+
+Intel Core i5-8400 (6 núcleos físicos e 6 CPUs lógicas), Windows, GCC 14.1.0 (MSYS2 UCRT64). Mesmo kernel C/OpenMP, flags de otimização, entradas, 10 passos e 5 repetições por configuração. O adaptador Windows apenas configura E/S binária; o runtime libgomp não suporta afinidade nesse ambiente. Todas as saídas conferidas por SHA-256, e 75 testes de correção passaram.
+
+**Melhor speedup local medido: 4,39×**, com 8192 corpos e 8 threads (oversubscription), reduzindo o tempo médio em 75,7%. A dispersão da configuração de 8 threads foi de 10,9%; não se pode concluir que seja sempre superior a 6 threads.
+
+| Versão | Threads | Média (s) | Speedup | Eficiência |
+|---|---:|---:|---:|---:|
+| sequential | 1 | 3.632093 | 1.000 | 100.0% |
+| openmp | 1 | 3.762220 | 0.965 | 96.5% |
+| openmp | 2 | 1.858363 | 1.954 | 97.7% |
+| openmp | 4 | 0.979871 | 3.707 | 92.7% |
+| openmp | 6 | 0.893679 | 4.064 | 67.7% |
+| openmp | 8 | 0.827125 | 4.391 | 54.9% |
+
+- [Relatório local completo](results/local/REPORT.md), [amostras brutas](results/local/runs.csv), [JSON](results/local/benchmark.json).
+- Os resultados de CI permanecem separados em [results/REPORT.md](results/REPORT.md). A demonstração web exibe o conjunto local quando disponível.
+- Reprodução no Windows (GCC MinGW/MSYS2 e Python no PATH): `powershell -ExecutionPolicy Bypass -File scripts/benchmark-windows.ps1`.
+
 ## 6. Discussão e limitações
 
 - **De 1 para 2 threads o ganho é quase linear** quando N é grande: 1,95× com eficiência de ~97,5% para N = 4096 e 8192. Isso confirma que o laço O(N²) domina e paraleliza bem.
@@ -218,7 +237,7 @@ Fonte: [`results/REPORT.md`](results/REPORT.md), gerado a partir das amostras em
 
 Site: <https://n-body-one.vercel.app/>
 
-O site mostra a simulação sequencial e a paralela lado a lado em 3D, com os gráficos das medições acima e um benchmark executado no próprio navegador. **O navegador não roda OpenMP.** A versão paralela do site usa **Web Workers** em JavaScript, com a mesma decomposição por blocos de corpos. O site é um complemento visual e foi feito com auxílio de LLM (ver [`docs/uso-de-llm.md`](docs/uso-de-llm.md)). Os números do relatório são os da seção 5, medidos com o código C.
+O site mostra a simulação sequencial e a paralela lado a lado em 3D, com os gráficos das medições acima e um benchmark executado no próprio navegador. **O navegador não roda OpenMP.** A versão paralela do site usa **Web Workers** em JavaScript, com a mesma decomposição por blocos de corpos. O site é um complemento visual e foi feito com auxílio de LLM (ver [`docs/uso-de-llm.md`](docs/uso-de-llm.md)). Os números nativos são medidos com o código C; o site prioriza o benchmark local e preserva o conjunto CI no repositório.
 
 Para rodar localmente:
 

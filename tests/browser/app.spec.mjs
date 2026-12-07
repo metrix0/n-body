@@ -7,7 +7,7 @@ test('native data, charts, filters and live simulation',async({page})=>{
   await expect(page.locator('#native-validation')).toHaveText('Idêntico');
   await expect(page.locator('#chart svg')).toBeVisible();
   await page.selectOption('#table-size','4096');
-  await expect(page.locator('#native-table tr')).toHaveCount(5);
+  await expect(page.locator('#native-table tr')).toHaveCount(6);
   await page.selectOption('#chart-metric','mean');
   await expect(page.locator('#chart svg')).toHaveAttribute('aria-label',/Tempo/);
   await page.selectOption('#bodies','256');await page.selectOption('#workers','2');
