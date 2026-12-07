@@ -159,63 +159,68 @@ python3 scripts/benchmark.py --sizes 256,1024,4096,8192 --repeats 5
 
 ## 5. Resultados
 
-Tempo médio do kernel (10 passos), com 5 repetições por linha:
+Resultados finais medidos em 07/12/2026 num desktop com **Intel Core i5-8400 (6 núcleos físicos, 6 CPUs lógicas)**, Windows, GCC 14.1.0 (MSYS2). Mesmo kernel C/OpenMP, mesmas flags de otimização, mesmas entradas, 10 passos e 5 repetições por configuração. O adaptador Windows (`scripts/windows_binary.h`) apenas configura E/S binária; o runtime libgomp não suporta afinidade nesse ambiente. Todas as saídas foram conferidas por SHA-256, e os 75 testes de correção passaram.
+
+**Melhor speedup medido: 4,39×**, com 8192 corpos e 8 threads, reduzindo o tempo médio de 3,63 s para 0,83 s (−75,7%). Com 4 threads, o speedup foi de 3,71× com eficiência de 92,7%.
+
+Tempo médio do kernel (10 passos), com 5 repetições por linha. `*` = mais threads que CPUs disponíveis (oversubscription):
 
 | N | Versão | Threads | Média (s) | Desvio (s) | Speedup | Eficiência |
 |---:|---|---:|---:|---:|---:|---:|
-| 256 | sequencial | 1 | 0,001976 | 0,000017 | 1,000 | 100,0% |
-| 256 | OpenMP | 1 | 0,002005 | 0,000006 | 0,986 | 98,6% |
-| 256 | OpenMP | 2 | 0,001256 | 0,000017 | 1,574 | 78,7% |
-| 256 | OpenMP | 4 | 0,001162 | 0,000007 | 1,700 | 42,5% |
-| 256 | OpenMP | 8 | 0,001693 | 0,000022 | 1,167 | 14,6% |
-| 1024 | sequencial | 1 | 0,031274 | 0,000021 | 1,000 | 100,0% |
-| 1024 | OpenMP | 1 | 0,031671 | 0,000044 | 0,987 | 98,7% |
-| 1024 | OpenMP | 2 | 0,016740 | 0,000225 | 1,868 | 93,4% |
-| 1024 | OpenMP | 4 | 0,016027 | 0,000019 | 1,951 | 48,8% |
-| 1024 | OpenMP | 8 | 0,016687 | 0,000080 | 1,874 | 23,4% |
-| 4096 | sequencial | 1 | 0,499467 | 0,000210 | 1,000 | 100,0% |
-| 4096 | OpenMP | 1 | 0,504500 | 0,000474 | 0,990 | 99,0% |
-| 4096 | OpenMP | 2 | 0,255514 | 0,000234 | 1,955 | 97,7% |
-| 4096 | OpenMP | 4 | 0,247909 | 0,000461 | 2,015 | 50,4% |
-| 4096 | OpenMP | 8 | 0,247977 | 0,000212 | 2,014 | 25,2% |
-| 8192 | sequencial | 1 | 1,999162 | 0,000431 | 1,000 | 100,0% |
-| 8192 | OpenMP | 1 | 2,020224 | 0,002210 | 0,990 | 99,0% |
-| 8192 | OpenMP | 2 | 1,024901 | 0,002071 | 1,951 | 97,5% |
-| 8192 | OpenMP | 4 | 0,994967 | 0,002415 | 2,009 | 50,2% |
-| 8192 | OpenMP | 8 | 0,994579 | 0,001309 | 2,010 | 25,1% |
+| 256 | sequencial | 1 | 0,003535 | 0,000011 | 1,000 | 100,0% |
+| 256 | OpenMP | 1 | 0,003580 | 0,000020 | 0,987 | 98,7% |
+| 256 | OpenMP | 2 | 0,002750 | 0,000098 | 1,286 | 64,3% |
+| 256 | OpenMP | 4 | 0,003189 | 0,000173 | 1,109 | 27,7% |
+| 256 | OpenMP | 6 | 0,003593 | 0,000332 | 0,984 | 16,4% |
+| 256 | OpenMP | 8 * | 0,003639 | 0,000415 | 0,972 | 12,1% |
+| 1024 | sequencial | 1 | 0,056615 | 0,000480 | 1,000 | 100,0% |
+| 1024 | OpenMP | 1 | 0,056492 | 0,000784 | 1,002 | 100,2% |
+| 1024 | OpenMP | 2 | 0,029547 | 0,000415 | 1,916 | 95,8% |
+| 1024 | OpenMP | 4 | 0,017847 | 0,000833 | 3,172 | 79,3% |
+| 1024 | OpenMP | 6 | 0,015767 | 0,004013 | 3,591 | 59,8% |
+| 1024 | OpenMP | 8 * | 0,018906 | 0,000906 | 2,994 | 37,4% |
+| 4096 | sequencial | 1 | 0,947218 | 0,021884 | 1,000 | 100,0% |
+| 4096 | OpenMP | 1 | 0,963187 | 0,046095 | 0,983 | 98,3% |
+| 4096 | OpenMP | 2 | 0,501345 | 0,056489 | 1,889 | 94,5% |
+| 4096 | OpenMP | 4 | 0,250267 | 0,013661 | 3,785 | 94,6% |
+| 4096 | OpenMP | 6 | 0,266618 | 0,070238 | 3,553 | 59,2% |
+| 4096 | OpenMP | 8 * | 0,253394 | 0,029365 | 3,738 | 46,7% |
+| 8192 | sequencial | 1 | 3,632093 | 0,040541 | 1,000 | 100,0% |
+| 8192 | OpenMP | 1 | 3,762220 | 0,166335 | 0,965 | 96,5% |
+| 8192 | OpenMP | 2 | 1,858363 | 0,065028 | 1,954 | 97,7% |
+| 8192 | OpenMP | 4 | 0,979871 | 0,079826 | 3,707 | 92,7% |
+| 8192 | OpenMP | 6 | 0,893679 | 0,214664 | 4,064 | 67,7% |
+| 8192 | OpenMP | 8 * | 0,827125 | 0,090237 | 4,391 | 54,9% |
 
-Fonte: [`results/REPORT.md`](results/REPORT.md), gerado a partir das amostras em `results/runs.csv`.
+Fonte: [`results/local/REPORT.md`](results/local/REPORT.md), gerado a partir das amostras em [`results/local/runs.csv`](results/local/runs.csv) e [`results/local/benchmark.json`](results/local/benchmark.json). Os desvios com 6 e 8 threads chegam a 11–24% da média; a diferença entre 6 e 8 threads está dentro da dispersão.
 
 **Tempo médio**
 
-![Tempo médio por número de threads](results/mean.svg)
+![Tempo médio por número de threads](results/local/mean.svg)
 
 **Speedup**
 
-![Speedup por número de threads](results/speedup.svg)
+![Speedup por número de threads](results/local/speedup.svg)
 
 **Eficiência**
 
-![Eficiência por número de threads](results/efficiency.svg)
+![Eficiência por número de threads](results/local/efficiency.svg)
 
-### Benchmark complementar: desktop local (07/12/2026)
+Reprodução no Windows (GCC MinGW/MSYS2 e Python no PATH): `powershell -ExecutionPolicy Bypass -File scripts/benchmark-windows.ps1`.
 
-Intel Core i5-8400 (6 núcleos físicos e 6 CPUs lógicas), Windows, GCC 14.1.0 (MSYS2 UCRT64). Mesmo kernel C/OpenMP, flags de otimização, entradas, 10 passos e 5 repetições por configuração. O adaptador Windows apenas configura E/S binária; o runtime libgomp não suporta afinidade nesse ambiente. Todas as saídas conferidas por SHA-256, e 75 testes de correção passaram.
+### Medição complementar: GitHub Actions (4 CPUs lógicas)
 
-**Melhor speedup local medido: 4,39×**, com 8192 corpos e 8 threads (oversubscription), reduzindo o tempo médio em 75,7%. A dispersão da configuração de 8 threads foi de 10,9%; não se pode concluir que seja sempre superior a 6 threads.
+O CI repete o benchmark a cada alteração do código numa máquina virtual compartilhada. A última execução (07/12/2026) rodou num AMD EPYC 9V74 com 4 CPUs lógicas, com 1, 2, 4 e 8 threads. Nela o speedup para em cerca de 2×, o que indica que o limite é o número de núcleos disponíveis na VM, não o código. Resultado para N = 8192:
 
-| Versão | Threads | Média (s) | Speedup | Eficiência |
-|---|---:|---:|---:|---:|
-| sequential | 1 | 3.632093 | 1.000 | 100.0% |
-| openmp | 1 | 3.762220 | 0.965 | 96.5% |
-| openmp | 2 | 1.858363 | 1.954 | 97.7% |
-| openmp | 4 | 0.979871 | 3.707 | 92.7% |
-| openmp | 6 | 0.893679 | 4.064 | 67.7% |
-| openmp | 8 | 0.827125 | 4.391 | 54.9% |
+| N | Versão | Threads | Média (s) | Desvio (s) | Speedup | Eficiência |
+|---:|---|---:|---:|---:|---:|---:|
+| 8192 | sequencial | 1 | 3,421658 | 0,012311 | 1,000 | 100,0% |
+| 8192 | OpenMP | 1 | 3,409470 | 0,000655 | 1,004 | 100,4% |
+| 8192 | OpenMP | 2 | 1,712064 | 0,004698 | 1,999 | 99,9% |
+| 8192 | OpenMP | 4 | 1,691565 | 0,001838 | 2,023 | 50,6% |
+| 8192 | OpenMP | 8 * | 1,696396 | 0,003114 | 2,017 | 25,2% |
 
-- [Relatório local completo](results/local/REPORT.md), [amostras brutas](results/local/runs.csv), [JSON](results/local/benchmark.json).
-- Os resultados de CI permanecem separados em [results/REPORT.md](results/REPORT.md). A demonstração web exibe o conjunto local quando disponível.
-- Reprodução no Windows (GCC MinGW/MSYS2 e Python no PATH): `powershell -ExecutionPolicy Bypass -File scripts/benchmark-windows.ps1`.
+Tabela completa e gráficos do CI: [`results/REPORT.md`](results/REPORT.md). Esses arquivos são regravados automaticamente a cada execução do CI.
 
 ## 6. Discussão e limitações
 
